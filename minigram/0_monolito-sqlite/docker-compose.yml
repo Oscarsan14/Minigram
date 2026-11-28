@@ -1,11 +1,14 @@
 services:
   monolito:
+    build:
+      context: .
+      dockerfile: Dockerfile
     image: monolito:1
     container_name: monolito
     ports:
       - "3000:3000"
   monolito2:
-    build: 
+    build:
       context: .
       dockerfile: Dockerfile
     container_name: monolito2

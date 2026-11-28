@@ -48,7 +48,7 @@ export const login = async (req, res) => {
   const userExist = db.prepare('Select * FROM users WHERE username = ?').get(username);
 
   if(!userExist){
-    return res.status(400).render('login', {error: 'Usuario no encontrado'});
+    return res.status(400).render('auth/login', {error: 'Usuario no encontrado'});
   }
 
   // Si existe, comparar la contraseña hasheada con la que esta en la base de datos

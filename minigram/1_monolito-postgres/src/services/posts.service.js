@@ -2,7 +2,7 @@ import db from '../database/database.js';
 
 // Create Post
 const createPost = async (req, res) => {
-    if(!req.file){
+    if (!req.file) {
         return res.status(400).send('Debe seleccionar una imagen')
     }
 
@@ -47,7 +47,7 @@ const deletePost = async (req, res) => {
 
     const post = resultadoPost.rows[0];
 
-    if(!post){
+    if (!post) {
         return res.status(404).send('Post no encontrado');
     }
 
@@ -62,10 +62,18 @@ const deletePost = async (req, res) => {
         return res.status(401).send('Usuario no encontrado');
     }
 
-    if (post.user_id !== user.id){
+    if (post.user_id !== user.id) {
         return res.status(403).send('No tienes permiso para eliminar este post')
     }
 
+    await db.query(
+        'DELETE FROM likes WHERE post_id = $1',
+        [id]
+    );
+    await db.query(
+        'DELETE FROM comments WHERE post_id = $1',
+        [id]
+    );
     await db.query(
         'DELETE FROM posts WHERE id = $1',
         [id]

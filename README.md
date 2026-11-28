@@ -1,33 +1,59 @@
 # Minigram
 
-Minigram es una aplicación web que simula una red social, desarrollada en diferentes fases para trabajar distintos tipos de arquitecturas.
-
-## Fases del proyecto
-
-- **Fase 1:** Arquitectura monolítica con Node.js, Express y SQLite.
-- **Fase 2:** Arquitectura con Node.js, Express y PostgreSQL.
-- **Fase 3:** Separación del frontend y el backend, utilizando Angular, Express y PostgreSQL.
+Minigram es una pequeña versión de Instagram que hemos ido desarrollando durante las clases de Despliegue de Aplicaciones Web.
 
 ## Funcionalidades
 
-- Registro e inicio de sesión.
-- Creación y eliminación de publicaciones.
-- Visualización de publicaciones.
-- Comentarios.
-- Likes.
+- Registro de usuarios.
+- Inicio de sesión.
+- Visualización de posts.
+- Creación de posts con imágenes.
+- Eliminación de posts propios.
+- Dar y quitar likes.
+- Crear y eliminar comentarios.
 
-## Ejecución
+## Fases del proyecto
 
-Para ejecutar cualquiera de las fases, hay que clonar el repositorio, entrar en la carpeta correspondiente y ejecutar:
+### 0_monolito-sqlite
+Primera versión de Minigram utilizando Node.js, Express y SQLite.
+
+### 1_monolito-postgres
+Segunda versión del monolito, sustituyendo SQLite por PostgreSQL.
+
+### 2_dos_capas
+Arquitectura de dos capas en la que la aplicación y la base de datos PostgreSQL están en contenedores separados.
+
+### 3_tres_capas
+Arquitectura de tres capas formada por:
+- Frontend: Angular.
+- Backend: Node.js y Express (API REST).
+- Base de datos: PostgreSQL.
+
+Cada capa se ejecuta en un contenedor independiente.
+
+## Cómo ejecutar el proyecto
+
+Para ejecutar cualquiera de las fases, hay que entrar en su carpeta y ejecutar los siguientes comandos:
 
 ```bash
 docker compose build
 docker compose up -d
 ```
 
-Cada fase dispone de su propio archivo `docker-compose.yml` para ejecutarse de forma independiente.
+## Acceso a la aplicación
 
-Para detener los contenedores:
+- Fase 1: http://localhost:3000
+- Fase 2: http://localhost:3000
+- Fase 3: http://localhost:3000
+- Fase 4: http://localhost:4200
+
+En la última fase, el backend utiliza el puerto 3000 y el frontend el puerto 4200.
+
+Para probar las funcionalidades se puede registrar un usuario nuevo desde la aplicación.
+
+## Detener los contenedores
+
+Antes de ejecutar otra fase, hay que detener los contenedores de la fase anterior:
 
 ```bash
 docker compose down

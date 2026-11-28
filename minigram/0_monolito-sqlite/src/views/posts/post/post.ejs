@@ -14,7 +14,7 @@
     <br>
 
     <% if (locals.username == post.username) { %>
-        <button href="/posts/delete-post/<%= post.id %>">Eliminar post</button>
+        <a href="/posts/delete-post/<%= post.id %>">Eliminar post</a>
     <% } %>
 
     <button onclick="switchLike(<%= post.id %>)" id="like-<%= post.id %>">

@@ -6,7 +6,9 @@ COPY . .
 
 RUN apk add --no-cache python3 make g++
 
-RUN npm ci 
+RUN npm ci
+
+RUN npm run db:init
 
 EXPOSE 3000
 
