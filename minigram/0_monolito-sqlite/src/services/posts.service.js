@@ -2,12 +2,12 @@ import db from '../database/database.js';
 
 // Create Post
 const createPost = (req, res) => {
-    if(!req.file){
+    if (!req.file) {
         return res.status(400).send('Debe seleccionar una imagen')
     }
 
     // Guardar la informacion en la base de datos
-    const { caption } = req.body;        
+    const { caption } = req.body;
     const username = req.cookies.username;
     const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
     const userId = user.id;
@@ -28,16 +28,19 @@ const deletePost = (req, res) => {
 
     // tendremos que borrar
     const post = db.prepare('SELECT * FROM posts WHERE id = ?').get(id);
-    if(!post){
+    if (!post) {
         return res.status(404).send('Post no encontrado');
     }
 
     const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
-    if (post.user_id !== user.id){
+    if (post.user_id !== user.id) {
         return res.status(403).send('No tienes permiso para eliminar este post')
     }
 
-    db.prepare('DELETE FROM posts WHERE id = ?').run(id)
+    db.prepare('DELETE FROM likes WHERE post_id = ?').run(id);
+    db.prepare('DELETE FROM comments WHERE post_id = ?').run(id);
+    db.prepare('DELETE FROM posts WHERE id = ?').run(id);
+    
     res.redirect('/posts/feed')
 }
 
@@ -57,4 +60,4 @@ const getFeed = (req, res) => {
     res.render('posts/feed', { posts });
 }
 
-export { createPost, deletePost, getFeed};
+export { createPost, deletePost, getFeed };
