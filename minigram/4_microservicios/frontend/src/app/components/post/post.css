@@ -1,0 +1,118 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.example-card {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  background: #fff !important;
+  border: 1px solid #ece6f0 !important;
+  border-radius: 18px !important;
+  overflow: hidden;
+  box-shadow: 0 7px 28px #27213b12 !important;
+  transition: box-shadow .2s, transform .2s;
+}
+
+.example-card:hover {
+  box-shadow: 0 12px 32px #27213b1a !important;
+  transform: translateY(-1px);
+}
+
+mat-card-header {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px !important;
+  min-height: 70px;
+  box-sizing: border-box;
+}
+
+.example-header-image {
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  border: 2px solid #f52d78;
+  padding: 2px;
+  box-shadow: 0 0 0 3px #ffe9f2;
+}
+
+mat-card-title {
+  font-size: 14px !important;
+  font-weight: 700;
+  color: #1f2030;
+}
+
+.example-card > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 550px;
+  object-fit: cover;
+}
+
+mat-card-content {
+  padding: 15px 17px 3px !important;
+}
+
+mat-card-content p {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 0;
+  color: #252437;
+  overflow-wrap: anywhere;
+}
+
+mat-card-actions {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px 14px !important;
+  min-height: 48px;
+}
+
+app-comments {
+  display: block;
+  border-top: 1px solid #f1edf3;
+  padding: 10px 16px 14px !important;
+}
+
+@media(max-width:500px) {
+  .example-card {
+    border-radius: 14px !important;
+  }
+}
+
+
+mat-card-header {
+    display: flex;
+    align-items: center;
+}
+
+.delete-button {
+    margin-left: auto;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #f3e8ff;
+    color: #9333ea;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s ease;
+}
+
+.delete-button:hover {
+    background: #fce7f3;
+    color: #ec4899;
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(236, 72, 153, 0.2);
+}
+
+.delete-button mat-icon {
+    margin: 0;
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+}

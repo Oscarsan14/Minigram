@@ -1,0 +1,128 @@
+:host {
+  display: block;
+  font-family: inherit;
+}
+
+:host > div:not(.form) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 2px;
+  margin: 0 !important;
+  border-bottom: 1px solid #f5f1f6;
+  transition: background .2s;
+}
+
+:host > div:not(.form):hover {
+  background: #fdfaff;
+}
+
+:host > div:not(.form) img {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid #eee;
+}
+
+:host > div:not(.form) p {
+  flex: 1;
+  margin: 0 !important;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4b4658;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+:host > div:not(.form) strong {
+  font-weight: 700;
+  color: #222033;
+  margin-right: 4px;
+}
+
+:host > div:not(.form) button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #9c94a4;
+  cursor: pointer;
+}
+
+:host > div:not(.form) button:hover {
+  background: #fff0f6;
+  color: #e91e63;
+}
+
+:host > div:not(.form) button mat-icon {
+  font-size: 19px;
+  width: 19px;
+  height: 19px;
+}
+
+.form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px 0 0 !important;
+}
+
+.form input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 15px;
+  border: 1px solid #e7e0eb;
+  border-radius: 24px;
+  background: #faf8fc;
+  outline: none;
+  font-size: 13px;
+  color: #252338;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.form input:focus {
+  background: white;
+  border-color: #ed3980;
+  box-shadow: 0 0 0 3px #f1277314;
+}
+
+.form input::placeholder {
+  color: #9a92a3;
+}
+
+.form button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f12773;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 3px 10px #f1277330;
+  transition: transform .2s, background .2s;
+}
+
+.form button:hover {
+  background: #d81961;
+  transform: scale(1.06);
+}
+
+.form button mat-icon {
+  font-size: 21px;
+  width: 21px;
+  height: 21px;
+}

@@ -1,4 +1,3 @@
-
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
@@ -10,6 +9,8 @@ import { Observable, tap } from 'rxjs';
 export class RestApiService {
 
     private apiURL = 'http://localhost:3000';
+    private apiPort = ":3000" // Port for the api
+    private likesPort = ":3001" // Port for the likes
     private jwtTokenKey = 'jwtToken';
     private usernameKey = 'usernameKey';
 
@@ -27,12 +28,20 @@ export class RestApiService {
         };
     }
 
+    // Register
+    register(username: string, email: string, password: string): Observable<any> {
+        return this.http.post<any>(
+            this.apiURL + this.apiPort + '/auth/register',
+            { username, email, password }
+        );
+    }
+
     // Login
     login(username: string, password: string): Observable<any> {
         console.log('Attempting login with username: ', username);
 
         return this.http.post<any>(
-            this.apiURL + '/auth/login',
+            this.apiURL + this.apiPort + '/auth/login',
             { username, password }
         ).pipe(
             tap((Response) => {
@@ -60,7 +69,7 @@ export class RestApiService {
     // Posts
     listPost(): Observable<any> {
         return this.http.get(
-            this.apiURL + '/posts/feed',
+            this.apiURL + this.apiPort + '/posts/feed',
             this.headers
         );
     }
@@ -68,14 +77,14 @@ export class RestApiService {
     // Comments
     listComments(postId: string): Observable<any> {
         return this.http.get<any>(
-            `${this.apiURL}/comments/list/${postId}`,
+            `${this.apiURL + this.apiPort}/comments/list/${postId}`,
             this.headers
         );
     }
 
     deleteComment(commentId: number): Observable<any> {
         return this.http.delete(
-            this.apiURL + '/comments/delete/' + commentId,
+            this.apiURL + this.apiPort + '/comments/delete/' + commentId,
             {
                 ...this.headers,
                 responseType: 'text'
@@ -87,7 +96,7 @@ export class RestApiService {
         console.log(`Creating comment ${commentText} to post with ID: ${postId}`);
 
         return this.http.post(
-            this.apiURL + `/comments/create/${postId}`,
+            this.apiURL + this.apiPort + `/comments/create/${postId}`,
             {
                 post_id: postId,
                 comment: commentText
@@ -102,14 +111,14 @@ export class RestApiService {
     // Likes
     countLikes(postId: number): Observable<any> {
         return this.http.get(
-            this.apiURL + `/likes/count/${postId}`,
+            this.apiURL + this.likesPort + `/likes/count/${postId}`,
             this.headers
         );
     }
 
     switchLike(postId: number): Observable<any> {
         return this.http.get(
-            this.apiURL + `/likes/switch-like/${postId}`,
+            this.apiURL + this.likesPort + `/likes/switch-like/${postId}`,
             {
                 ...this.headers,
                 responseType: 'text'
@@ -118,7 +127,7 @@ export class RestApiService {
     }
     checkLike(postId: number): Observable<boolean> {
         return this.http.get<boolean>(
-            this.apiURL + `/likes/doILike/${postId}`,
+            this.apiURL + this.likesPort + `/likes/doILike/${postId}`,
             this.headers
         );
     }
@@ -129,7 +138,7 @@ export class RestApiService {
         formData.append('image', file);
 
         return this.http.post(
-            this.apiURL + '/posts/create-post',
+            this.apiURL + this.apiPort + '/posts/create-post',
             formData,
             this.headers
         );
@@ -138,7 +147,7 @@ export class RestApiService {
 
     deletePost(postId: number): Observable<any> {
         return this.http.delete(
-            this.apiURL + '/posts/delete-post/' + postId,
+            this.apiURL + this.apiPort + '/posts/delete-post/' + postId,
             {
                 ...this.headers,
                 responseType: 'text'

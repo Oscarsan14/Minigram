@@ -1,0 +1,40 @@
+<div class="register-wrapper">
+  <div class="register-container">
+
+    <h1>Crear cuenta</h1>
+    <p>Regístrate en Minigram</p>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Usuario</mat-label>
+      <input matInput placeholder="Username"
+        (input)="updateUsername($event)">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Correo electrónico</mat-label>
+      <input matInput type="email"
+        (input)="updateEmail($event)">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Contraseña</mat-label>
+      <input matInput type="password"
+        (input)="updatePassword($event)">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Confirmar contraseña</mat-label>
+      <input matInput type="password"
+        (input)="updateConfirmPassword($event)">
+    </mat-form-field>
+
+    @if (errorMessage()) {
+      <p class="error">{{ errorMessage() }}</p>
+    }
+
+    <button mat-flat-button type="button" (click)="onregister()">
+      Registrarse
+    </button>
+
+  </div>
+</div>

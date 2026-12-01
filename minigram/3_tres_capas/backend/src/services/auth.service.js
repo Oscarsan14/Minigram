@@ -3,36 +3,41 @@ import db from '../database/database.js';
 import jwt from 'jsonwebtoken';
 
 // Register
+// Register
 export const register = async (req, res) => {
-    const { username, email, password } = req.body
-    console.log("Usuario:", username, "| Correo:", email, "| Password:", password)
-    
-    // vamos a hashear 
-    const saltRounds = 10;
-    const hashedPassword = await bcrypt.hash(password, saltRounds);
+  const { username, email, password } = req.body;
 
-    // Comprobar si el usuario existe 
-    const userExist = await db.query('Select * FROM users WHERE username = $1 OR email = $2', [username, email]);
+  if (!username || !email || !password) {
+    return res.status(400).json({
+      error: 'Todos los campos son obligatorios'
+    });
+  }
 
-    if(userExist.rows.length > 0){
-        return res.status(400).send('El usuario o el correo electronico ya estan registrados');
-    }
+  // Comprobar si el usuario existe
+  const userExist = await db.query(
+    'SELECT * FROM users WHERE username = $1 OR email = $2',
+    [username, email]
+  );
 
-    //Guardar usuario en la base de datos
-    await db.query('INSERT INTO users (username, email, password) VALUES ($1, $2, $3)', [username, email, hashedPassword]);
+  if (userExist.rows.length > 0) {
+    return res.status(400).json({
+      error: 'El usuario o el correo ya están registrados'
+    });
+  }
 
-    // Vamos a poner una cookie de sesion para el usuario que luego cambiaremos por JWT
+  // Encriptar contraseña
+  const hashedPassword = await bcrypt.hash(password, 10);
 
-    res.cookie('username', username, {maxAge: 900000, httpOnly: true})
-    
+  // Guardar usuario
+  await db.query(
+    'INSERT INTO users (username, email, password) VALUES ($1, $2, $3)',
+    [username, email, hashedPassword]
+  );
 
-    // Guardar usuario en la base de datos 
-
-    res.send('registro exitoso')
-
-    
-    console.log('registro exitoso')
-}
+  return res.status(201).json({
+    message: 'Registro exitoso'
+  });
+};
 
 // Login
 export const login = async (req, res) => {

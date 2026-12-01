@@ -5,7 +5,6 @@ import authRouter from './routers/auth.router.js';
 import cookieParser from 'cookie-parser'; // Luego se cambia a JWT
 import postsRouter from './routers/posts.router.js';
 import { addUserToLocals } from './middlewares/auth.js';
-import likesRouter from './routers/likes.router.js';
 import commentRouter from './routers/comments.router.js';
 import cors from 'cors';
 
@@ -24,7 +23,6 @@ app.use(cors());
 app.use('/', mainRouter);
 app.use('/auth', authRouter);
 app.use('/posts', postsRouter);
-app.use('/likes', likesRouter);
 app.use('/comments', commentRouter);
 app.use('/uploads', express.static('uploads')); // Para poder ver imagenes
 

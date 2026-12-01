@@ -1,0 +1,22 @@
+@for (comment of (comments | async) ?? []; track comment.id) {
+  <div>
+    <img src="http://localhost:3000/uploads/{{comment.avatar_filename}}">
+    <p><strong>{{ comment.username }}:</strong> {{ comment.comment }}</p>
+
+    @if (restApiService.getUsername() == comment.username) {
+      <button (click)="deleteComment(comment.id)">
+        <mat-icon>delete_outline</mat-icon>
+      </button>
+    }
+  </div>
+}
+
+<div class="form">
+  <input matInput placeholder="Añade un comentario..."
+    [value]="Newcomment()"
+    (input)="updateComment($event)" />
+
+  <button matIconButton (click)="onCreateComment()">
+    <mat-icon>send</mat-icon>
+  </button>
+</div>
