@@ -6,11 +6,11 @@ services:
     container_name: frontend
     ports:
       - "4200:4200"
-  backend:
+  auth_microservicio:
     build: 
-      context: ./backend
+      context: ./0_auth
       dockerfile: Dockerfile
-    container_name: backend
+    container_name: auth_microservicio
     ports:
       - "3000:3000"
     environment: 
@@ -24,13 +24,47 @@ services:
     depends_on: 
       - bbdd
 
-  microservicio_likes:
+  likes_microservicio:
     build: 
       context: ./1_likes
       dockerfile: Dockerfile
-    container_name: microservicio_likes
+    container_name: likes_microservicio
     ports:
       - "3001:3000"
+    environment: 
+      - DB_HOST=bbdd
+      - DB_PORT=5432
+      - DB_NAME=monolito
+      - DB_USER=usuario
+      - DB_PASSWORD=Clase1441.
+    networks:
+      - dos_capas_network
+    depends_on: 
+      - bbdd
+  comments_microservicio:
+    build: 
+      context: ./2_comments
+      dockerfile: Dockerfile
+    container_name: comments_microservicio
+    ports:
+      - "3002:3000"
+    environment: 
+      - DB_HOST=bbdd
+      - DB_PORT=5432
+      - DB_NAME=monolito
+      - DB_USER=usuario
+      - DB_PASSWORD=Clase1441.
+    networks:
+      - dos_capas_network
+    depends_on: 
+      - bbdd
+  posts_microservicio:
+    build: 
+      context: ./3_posts
+      dockerfile: Dockerfile
+    container_name: posts_microservicio
+    ports:
+      - "3003:3000"
     environment: 
       - DB_HOST=bbdd
       - DB_PORT=5432

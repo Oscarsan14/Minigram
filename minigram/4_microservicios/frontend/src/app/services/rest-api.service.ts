@@ -1,4 +1,3 @@
-
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
@@ -9,10 +8,18 @@ import { Observable, tap } from 'rxjs';
 })
 export class RestApiService {
 
-    private apiURL = 'http://localhost:3000';
+    // Configuración de los microservicios
+    private apiURL = 'http://localhost';
+    private authPort = ':3000';
+    private likesPort = ':3001';
+    private commentsPort = ':3002';
+    private postsPort = ':3003';
+
+    // Claves de localStorage
     private jwtTokenKey = 'jwtToken';
     private usernameKey = 'usernameKey';
 
+    // Inyecciones
     private router = inject(Router);
     private http = inject(HttpClient);
 
@@ -27,25 +34,28 @@ export class RestApiService {
         };
     }
 
-    // Register
+
+    // ========================================
+    // AUTENTICACIÓN
+    // ========================================
+
     register(username: string, email: string, password: string): Observable<any> {
         return this.http.post<any>(
-            this.apiURL + '/auth/register',
+            this.apiURL + this.authPort + '/auth/register',
             { username, email, password }
         );
     }
 
-    // Login
     login(username: string, password: string): Observable<any> {
         console.log('Attempting login with username: ', username);
 
         return this.http.post<any>(
-            this.apiURL + '/auth/login',
+            this.apiURL + this.authPort + '/auth/login',
             { username, password }
         ).pipe(
-            tap((Response) => {
-                if (Response?.token) {
-                    localStorage.setItem(this.jwtTokenKey, Response.token);
+            tap((response) => {
+                if (response?.token) {
+                    localStorage.setItem(this.jwtTokenKey, response.token);
                     localStorage.setItem(this.usernameKey, username);
                     this.isLoggedIn.set(true);
                 }
@@ -53,7 +63,6 @@ export class RestApiService {
         );
     }
 
-    // Logout
     logout(): void {
         localStorage.removeItem(this.jwtTokenKey);
         localStorage.removeItem(this.usernameKey);
@@ -65,25 +74,33 @@ export class RestApiService {
         return localStorage.getItem(this.usernameKey);
     }
 
-    // Posts
+
+    // ========================================
+    // POSTS
+    // ========================================
+
     listPost(): Observable<any> {
         return this.http.get(
-            this.apiURL + '/posts/feed',
+            this.apiURL + this.postsPort + '/posts/feed',
             this.headers
         );
     }
 
-    // Comments
-    listComments(postId: string): Observable<any> {
-        return this.http.get<any>(
-            `${this.apiURL}/comments/list/${postId}`,
+    createPost(caption: string, file: File): Observable<any> {
+        const formData = new FormData();
+        formData.append('caption', caption);
+        formData.append('image', file);
+
+        return this.http.post(
+            this.apiURL + this.postsPort + '/posts/create-post',
+            formData,
             this.headers
         );
     }
 
-    deleteComment(commentId: number): Observable<any> {
+    deletePost(postId: number): Observable<any> {
         return this.http.delete(
-            this.apiURL + '/comments/delete/' + commentId,
+            this.apiURL + this.postsPort + '/posts/delete-post/' + postId,
             {
                 ...this.headers,
                 responseType: 'text'
@@ -91,11 +108,52 @@ export class RestApiService {
         );
     }
 
+
+    // ========================================
+    // LIKES
+    // ========================================
+
+    countLikes(postId: number): Observable<any> {
+        return this.http.get(
+            this.apiURL + this.likesPort + `/likes/count/${postId}`,
+            this.headers
+        );
+    }
+
+    switchLike(postId: number): Observable<any> {
+        return this.http.get(
+            this.apiURL + this.likesPort + `/likes/switch-like/${postId}`,
+            {
+                ...this.headers,
+                responseType: 'text'
+            }
+        );
+    }
+
+    checkLike(postId: number): Observable<boolean> {
+        return this.http.get<boolean>(
+            this.apiURL + this.likesPort + `/likes/doILike/${postId}`,
+            this.headers
+        );
+    }
+
+
+    // ========================================
+    // COMMENTS
+    // ========================================
+
+    listComments(postId: string): Observable<any> {
+        return this.http.get<any>(
+            this.apiURL + this.commentsPort + `/comments/list/${postId}`,
+            this.headers
+        );
+    }
+
     createComment(postId: string, commentText: string): Observable<any> {
         console.log(`Creating comment ${commentText} to post with ID: ${postId}`);
 
         return this.http.post(
-            this.apiURL + `/comments/create/${postId}`,
+            this.apiURL + this.commentsPort + `/comments/create/${postId}`,
             {
                 post_id: postId,
                 comment: commentText
@@ -107,51 +165,13 @@ export class RestApiService {
         );
     }
 
-    // Likes
-    countLikes(postId: number): Observable<any> {
-        return this.http.get(
-            this.apiURL + `/likes/count/${postId}`,
-            this.headers
-        );
-    }
-
-    switchLike(postId: number): Observable<any> {
-        return this.http.get(
-            this.apiURL + `/likes/switch-like/${postId}`,
-            {
-                ...this.headers,
-                responseType: 'text'
-            }
-        );
-    }
-    checkLike(postId: number): Observable<boolean> {
-        return this.http.get<boolean>(
-            this.apiURL + `/likes/doILike/${postId}`,
-            this.headers
-        );
-    }
-
-    createPost(caption: string, file: File): Observable<any> {
-        const formData = new FormData();
-        formData.append('caption', caption);
-        formData.append('image', file);
-
-        return this.http.post(
-            this.apiURL + '/posts/create-post',
-            formData,
-            this.headers
-        );
-    }
-
-
-    deletePost(postId: number): Observable<any> {
+    deleteComment(commentId: number): Observable<any> {
         return this.http.delete(
-            this.apiURL + '/posts/delete-post/' + postId,
+            this.apiURL + this.commentsPort + '/comments/delete/' + commentId,
             {
                 ...this.headers,
                 responseType: 'text'
             }
         );
     }
-
 }

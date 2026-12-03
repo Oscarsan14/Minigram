@@ -3,14 +3,10 @@ import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 
-@Injectable({
-    providedIn: 'root'
-})
+@Service()
 export class RestApiService {
 
     private apiURL = 'http://localhost:3000';
-    private apiPort = ":3000" // Port for the api
-    private likesPort = ":3001" // Port for the likes
     private jwtTokenKey = 'jwtToken';
     private usernameKey = 'usernameKey';
 
@@ -31,7 +27,7 @@ export class RestApiService {
     // Register
     register(username: string, email: string, password: string): Observable<any> {
         return this.http.post<any>(
-            this.apiURL + this.apiPort + '/auth/register',
+            this.apiURL + '/auth/register',
             { username, email, password }
         );
     }
@@ -41,7 +37,7 @@ export class RestApiService {
         console.log('Attempting login with username: ', username);
 
         return this.http.post<any>(
-            this.apiURL + this.apiPort + '/auth/login',
+            this.apiURL + '/auth/login',
             { username, password }
         ).pipe(
             tap((Response) => {
@@ -69,7 +65,7 @@ export class RestApiService {
     // Posts
     listPost(): Observable<any> {
         return this.http.get(
-            this.apiURL + this.apiPort + '/posts/feed',
+            this.apiURL + '/posts/feed',
             this.headers
         );
     }
@@ -77,14 +73,14 @@ export class RestApiService {
     // Comments
     listComments(postId: string): Observable<any> {
         return this.http.get<any>(
-            `${this.apiURL + this.apiPort}/comments/list/${postId}`,
+            `${this.apiURL}/comments/list/${postId}`,
             this.headers
         );
     }
 
     deleteComment(commentId: number): Observable<any> {
         return this.http.delete(
-            this.apiURL + this.apiPort + '/comments/delete/' + commentId,
+            this.apiURL + '/comments/delete/' + commentId,
             {
                 ...this.headers,
                 responseType: 'text'
@@ -96,7 +92,7 @@ export class RestApiService {
         console.log(`Creating comment ${commentText} to post with ID: ${postId}`);
 
         return this.http.post(
-            this.apiURL + this.apiPort + `/comments/create/${postId}`,
+            this.apiURL + `/comments/create/${postId}`,
             {
                 post_id: postId,
                 comment: commentText
@@ -111,14 +107,14 @@ export class RestApiService {
     // Likes
     countLikes(postId: number): Observable<any> {
         return this.http.get(
-            this.apiURL + this.likesPort + `/likes/count/${postId}`,
+            this.apiURL + `/likes/count/${postId}`,
             this.headers
         );
     }
 
     switchLike(postId: number): Observable<any> {
         return this.http.get(
-            this.apiURL + this.likesPort + `/likes/switch-like/${postId}`,
+            this.apiURL + `/likes/switch-like/${postId}`,
             {
                 ...this.headers,
                 responseType: 'text'
@@ -127,7 +123,7 @@ export class RestApiService {
     }
     checkLike(postId: number): Observable<boolean> {
         return this.http.get<boolean>(
-            this.apiURL + this.likesPort + `/likes/doILike/${postId}`,
+            this.apiURL + `/likes/doILike/${postId}`,
             this.headers
         );
     }
@@ -138,7 +134,7 @@ export class RestApiService {
         formData.append('image', file);
 
         return this.http.post(
-            this.apiURL + this.apiPort + '/posts/create-post',
+            this.apiURL + '/posts/create-post',
             formData,
             this.headers
         );
@@ -147,7 +143,7 @@ export class RestApiService {
 
     deletePost(postId: number): Observable<any> {
         return this.http.delete(
-            this.apiURL + this.apiPort + '/posts/delete-post/' + postId,
+            this.apiURL + '/posts/delete-post/' + postId,
             {
                 ...this.headers,
                 responseType: 'text'
@@ -155,4 +151,7 @@ export class RestApiService {
         );
     }
 
+}
+function Service(): (target: typeof RestApiService) => void | typeof RestApiService {
+    throw new Error('Function not implemented.');
 }

@@ -1,6 +1,6 @@
 @for (comment of (comments | async) ?? []; track comment.id) {
   <div>
-    <img src="http://localhost:3000/uploads/{{comment.avatar_filename}}">
+    <img src="http://localhost:3003/uploads/{{comment.avatar_filename}}">
     <p><strong>{{ comment.username }}:</strong> {{ comment.comment }}</p>
 
     @if (restApiService.getUsername() == comment.username) {
