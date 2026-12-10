@@ -1,18 +1,33 @@
 services:
+  traefik:
+    image: traefik:v3.8
+    command:
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--entrypoints.web.address=:80"
+      - "--log.level=DEBUG"
+      - "--providers.docker.network=dmz"
+    networks:
+      - dmz
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: frontend
-    ports:
-      - "4200:4200"
+    networks:
+      - dmz
+    labels:
+      - "traefik.http.routers.frontend.rule=Host(`frontend.localhost`)"
   auth_microservicio:
     build: 
       context: ./0_auth
       dockerfile: Dockerfile
     container_name: auth_microservicio
-    ports:
-      - "3000:3000"
     environment: 
       - DB_HOST=bbdd
       - DB_PORT=5432
@@ -20,17 +35,19 @@ services:
       - DB_USER=usuario
       - DB_PASSWORD=Clase1441.
     networks:
-      - dos_capas_network
+      - dmz
+      - internal
     depends_on: 
       - bbdd
-
+    labels:
+    - "traefik.enable=true"
+    - "traefik.http.routers.auth_microservicio.rule=Host(`frontend.localhost`) && PathPrefix(`/api/auth`)"
+    - "traefik.http.services.auth_microservicio.loadbalancer.server.port=3000"
   likes_microservicio:
     build: 
       context: ./1_likes
       dockerfile: Dockerfile
     container_name: likes_microservicio
-    ports:
-      - "3001:3000"
     environment: 
       - DB_HOST=bbdd
       - DB_PORT=5432
@@ -38,16 +55,19 @@ services:
       - DB_USER=usuario
       - DB_PASSWORD=Clase1441.
     networks:
-      - dos_capas_network
+      - dmz
+      - internal
     depends_on: 
       - bbdd
+    labels:
+    - "traefik.enable=true"
+    - "traefik.http.routers.likes_microservicio.rule=Host(`frontend.localhost`) && PathPrefix(`/api/likes`)"
+    - "traefik.http.services.likes_microservicio.loadbalancer.server.port=3000"
   comments_microservicio:
     build: 
       context: ./2_comments
       dockerfile: Dockerfile
     container_name: comments_microservicio
-    ports:
-      - "3002:3000"
     environment: 
       - DB_HOST=bbdd
       - DB_PORT=5432
@@ -55,16 +75,19 @@ services:
       - DB_USER=usuario
       - DB_PASSWORD=Clase1441.
     networks:
-      - dos_capas_network
+      - dmz
+      - internal
     depends_on: 
       - bbdd
+    labels:
+          - "traefik.enable=true"
+          - "traefik.http.routers.comments_microservicio.rule=Host(`frontend.localhost`) && PathPrefix(`/api/comments`)"
+          - "traefik.http.services.comments_microservicio.loadbalancer.server.port=3000"
   posts_microservicio:
     build: 
       context: ./3_posts
       dockerfile: Dockerfile
     container_name: posts_microservicio
-    ports:
-      - "3003:3000"
     environment: 
       - DB_HOST=bbdd
       - DB_PORT=5432
@@ -72,9 +95,14 @@ services:
       - DB_USER=usuario
       - DB_PASSWORD=Clase1441.
     networks:
-      - dos_capas_network
+      - dmz
+      - internal
     depends_on: 
       - bbdd
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.posts_microservicio.rule=Host(`frontend.localhost`) && (PathPrefix(`/api/posts`) || PathPrefix(`/api/uploads`))"
+      - "traefik.http.services.posts_microservicio.loadbalancer.server.port=3000"
   bbdd:
     image: postgres:18.6-alpine3.24
     container_name: bbdd
@@ -87,8 +115,11 @@ services:
       - ./bbdd/seed.sql:/docker-entrypoint-initdb.d/seed.sql
 
     networks:
-      - dos_capas_network
+      - internal
 
 networks: 
-  dos_capas_network:
+  dmz:
+    name: dmz
+    driver: bridge
+  internal:
     driver: bridge

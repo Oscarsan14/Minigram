@@ -9,12 +9,7 @@ import { Observable, tap } from 'rxjs';
 export class RestApiService {
 
     // Configuración de los microservicios
-    private apiURL = 'http://localhost';
-    private authPort = ':3000';
-    private likesPort = ':3001';
-    private commentsPort = ':3002';
-    private postsPort = ':3003';
-
+    private traefikURL = "http://frontend.localhost/api"    
     // Claves de localStorage
     private jwtTokenKey = 'jwtToken';
     private usernameKey = 'usernameKey';
@@ -41,7 +36,7 @@ export class RestApiService {
 
     register(username: string, email: string, password: string): Observable<any> {
         return this.http.post<any>(
-            this.apiURL + this.authPort + '/auth/register',
+            this.traefikURL + '/auth/register',
             { username, email, password }
         );
     }
@@ -50,7 +45,7 @@ export class RestApiService {
         console.log('Attempting login with username: ', username);
 
         return this.http.post<any>(
-            this.apiURL + this.authPort + '/auth/login',
+            this.traefikURL + '/auth/login',
             { username, password }
         ).pipe(
             tap((response) => {
@@ -81,7 +76,7 @@ export class RestApiService {
 
     listPost(): Observable<any> {
         return this.http.get(
-            this.apiURL + this.postsPort + '/posts/feed',
+            this.traefikURL + '/posts/feed',
             this.headers
         );
     }
@@ -92,7 +87,7 @@ export class RestApiService {
         formData.append('image', file);
 
         return this.http.post(
-            this.apiURL + this.postsPort + '/posts/create-post',
+            this.traefikURL + '/posts/create-post',
             formData,
             this.headers
         );
@@ -100,7 +95,7 @@ export class RestApiService {
 
     deletePost(postId: number): Observable<any> {
         return this.http.delete(
-            this.apiURL + this.postsPort + '/posts/delete-post/' + postId,
+            this.traefikURL + '/posts/delete-post/' + postId,
             {
                 ...this.headers,
                 responseType: 'text'
@@ -115,14 +110,14 @@ export class RestApiService {
 
     countLikes(postId: number): Observable<any> {
         return this.http.get(
-            this.apiURL + this.likesPort + `/likes/count/${postId}`,
+            this.traefikURL + `/likes/count/${postId}`,
             this.headers
         );
     }
 
     switchLike(postId: number): Observable<any> {
         return this.http.get(
-            this.apiURL + this.likesPort + `/likes/switch-like/${postId}`,
+            this.traefikURL + `/likes/switch-like/${postId}`,
             {
                 ...this.headers,
                 responseType: 'text'
@@ -132,7 +127,7 @@ export class RestApiService {
 
     checkLike(postId: number): Observable<boolean> {
         return this.http.get<boolean>(
-            this.apiURL + this.likesPort + `/likes/doILike/${postId}`,
+            this.traefikURL + `/likes/doILike/${postId}`,
             this.headers
         );
     }
@@ -144,7 +139,7 @@ export class RestApiService {
 
     listComments(postId: string): Observable<any> {
         return this.http.get<any>(
-            this.apiURL + this.commentsPort + `/comments/list/${postId}`,
+            this.traefikURL + `/comments/list/${postId}`,
             this.headers
         );
     }
@@ -153,7 +148,7 @@ export class RestApiService {
         console.log(`Creating comment ${commentText} to post with ID: ${postId}`);
 
         return this.http.post(
-            this.apiURL + this.commentsPort + `/comments/create/${postId}`,
+            this.traefikURL + `/comments/create/${postId}`,
             {
                 post_id: postId,
                 comment: commentText
@@ -167,7 +162,7 @@ export class RestApiService {
 
     deleteComment(commentId: number): Observable<any> {
         return this.http.delete(
-            this.apiURL + this.commentsPort + '/comments/delete/' + commentId,
+            this.traefikURL + '/comments/delete/' + commentId,
             {
                 ...this.headers,
                 responseType: 'text'

@@ -9,7 +9,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(cors());
 
-app.use('/comments', commentRouter);
+app.use('/api/comments', commentRouter);
 
 app.listen(port, () => {
     console.log(`Example app listening on port http://localhost:${port}`);

@@ -9,7 +9,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(cors());
 
-app.use('/likes', likesRouter);
+app.use('/api/likes', likesRouter);
 
 app.listen(port, () => {
     console.log(`Example app listening on port http://localhost:${port}`);
