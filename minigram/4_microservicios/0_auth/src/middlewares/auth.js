@@ -21,7 +21,7 @@ const isAuth = (req, res, next) => {
 
 const addUserToLocals = (req, res, next) => {
   const username = req.cookies.username;
-  if(username){
+  if (username) {
     res.locals.username = username
   }
   next();

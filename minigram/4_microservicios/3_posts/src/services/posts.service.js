@@ -11,7 +11,7 @@ const createPost = async (req, res) => {
     // Guardar la informacion en la base de datos
     const { caption } = req.body;
 
-    const username = req.username;
+    const username = req.headers['x-user-name'];
 
     const resultado = await db.query(
         'SELECT * FROM users WHERE username = $1',
@@ -40,7 +40,7 @@ const deletePost = async (req, res) => {
     const { id } = req.params;
 
     // para leer el usuario de la cookie de sesion, necesitamos el middleware
-    const username = req.username;
+    const username = req.headers['x-user-name'];
 
     // tendremos que borrar
     const resultadoPost = await db.query(

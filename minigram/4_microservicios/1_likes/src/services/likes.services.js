@@ -14,7 +14,7 @@ const countLikes = async (req, res) => {
 }
 
 const switchLike = async (req, res) => {
-    const username = req.username;
+    const username = req.headers['x-user-name'];
     const { postId } = req.params;
 
     const resultado = await db.query(
@@ -51,7 +51,7 @@ const switchLike = async (req, res) => {
 }
 
 const checkLike = async (req, res) => {
-    const username = req.username;
+    const username = req.headers['x-user-name'];
     const { postId } = req.params;
 
     const resultado = await db.query(

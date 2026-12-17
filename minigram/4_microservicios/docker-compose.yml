@@ -42,7 +42,9 @@ services:
     labels:
     - "traefik.enable=true"
     - "traefik.http.routers.auth_microservicio.rule=Host(`frontend.localhost`) && PathPrefix(`/api/auth`)"
-    - "traefik.http.services.auth_microservicio.loadbalancer.server.port=3000"
+    - "traefik.http.middlewares.auth_microservicio-auth.forwardauth.address=http://auth_microservicio:3000/api/auth/validate"
+    - "traefik.http.middlewares.auth_microservicio-auth.forwardauth.authResponseHeaders=x-user-name"
+    - "traefik.http.middlewares.auth_microservicio-auth.forwardauth.trustForwardHeader=true"
   likes_microservicio:
     build: 
       context: ./1_likes
@@ -62,7 +64,7 @@ services:
     labels:
     - "traefik.enable=true"
     - "traefik.http.routers.likes_microservicio.rule=Host(`frontend.localhost`) && PathPrefix(`/api/likes`)"
-    - "traefik.http.services.likes_microservicio.loadbalancer.server.port=3000"
+    - "traefik.http.routers.likes_microservicio.middlewares=auth_microservicio-auth@docker"  
   comments_microservicio:
     build: 
       context: ./2_comments
@@ -82,7 +84,7 @@ services:
     labels:
           - "traefik.enable=true"
           - "traefik.http.routers.comments_microservicio.rule=Host(`frontend.localhost`) && PathPrefix(`/api/comments`)"
-          - "traefik.http.services.comments_microservicio.loadbalancer.server.port=3000"
+          - "traefik.http.routers.comments_microservicio.middlewares=auth_microservicio-auth@docker"
   posts_microservicio:
     build: 
       context: ./3_posts
@@ -99,13 +101,15 @@ services:
       - internal
     depends_on: 
       - bbdd
+      - auth_microservicio
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.posts_microservicio.rule=Host(`frontend.localhost`) && (PathPrefix(`/api/posts`) || PathPrefix(`/api/uploads`))"
-      - "traefik.http.services.posts_microservicio.loadbalancer.server.port=3000"
+      - "traefik.http.routers.posts_microservicio.rule=Host(`frontend.localhost`) && PathPrefix(`/api/posts`)"
+      - "traefik.http.routers.posts_microservicio.middlewares=auth_microservicio-auth@docker"
+      - "traefik.http.routers.uploads.rule=Host(`frontend.localhost`) && PathPrefix(`/api/uploads`)"
   bbdd:
     image: postgres:18.6-alpine3.24
-    container_name: bbdd
+    container_name: bbddx
     environment:
       - POSTGRES_DB=monolito
       - POSTGRES_USER=usuario
@@ -116,7 +120,6 @@ services:
 
     networks:
       - internal
-
 networks: 
   dmz:
     name: dmz

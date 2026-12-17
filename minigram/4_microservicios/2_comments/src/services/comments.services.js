@@ -18,7 +18,7 @@ const listComments = async (req, res) => {
 
 const createComment = async (req, res) => {
     const { postId } = req.params;
-    const username = req.username;
+    const username = req.headers['x-user-name'];
     const { comment } = req.body;
 
     const resultado = await db.query(
@@ -48,7 +48,7 @@ const createComment = async (req, res) => {
 
 const deleteComment = async (req, res) => {
     const { commentId } = req.params;
-    const username = req.username;
+    const username = req.headers['x-user-name'];
 
     const resultado = await db.query(
         'SELECT id FROM users WHERE username = $1',
